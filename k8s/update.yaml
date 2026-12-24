@@ -24,7 +24,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: update
-          image: policom:hw2
+          image: dockerhub.timeweb.cloud/r4cy/policom:hw2
           command: ["/app/update"]
           env:
             - {name: UPDATE_ADDRESS, value: ":8080"}

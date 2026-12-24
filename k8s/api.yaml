@@ -24,7 +24,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: api
-          image: policom:hw2
+          image: dockerhub.timeweb.cloud/r4cy/policom:hw2
           command: ["/app/api"]
           env:
             - {name: API_ADDRESS, value: ":8080"}

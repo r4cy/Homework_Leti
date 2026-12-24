@@ -24,7 +24,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: words
-          image: policom:hw2
+          image: dockerhub.timeweb.cloud/r4cy/policom:hw2
           command: ["/app/words"]
           env:
             - {name: WORDS_ADDRESS, value: ":8080"}
