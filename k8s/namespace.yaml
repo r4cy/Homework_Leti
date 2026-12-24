@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: garanin-2304
+  annotations:
+    homework/author: "Гаранин Роман"
+    homework/group: "2304"
+    homework/assignment: "ИРВС, ДЗ 2"

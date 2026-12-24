@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-update
+spec:
+  selector:
+    app: {{ .Release.Name }}-update
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-update
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: {{ .Release.Name }}-update}
+  template:
+    metadata:
+      labels: {app: {{ .Release.Name }}-update}
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: update
+          image: {{ .Values.images.application | quote }}
+          command: ["/app/update"]
+          env:
+            - {name: UPDATE_ADDRESS, value: ":8080"}
+            - {name: WORDS_ADDRESS, value: "{{ .Release.Name }}-words:8080"}
+            - {name: BROKER_ADDRESS, value: "{{ .Release.Name }}-nats:4222"}
+            - {name: XKCD_URL, value: "https://xkcd.com"}
+            - {name: XKCD_CONCURRENCY, value: "2"}
+            - name: DB_ADDRESS
+              valueFrom:
+                secretKeyRef: {name: {{ .Release.Name }}-credentials, key: DB_ADDRESS}
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            tcpSocket: {port: 8080}
+            periodSeconds: 3
+          resources:
+            requests: {cpu: 20m, memory: 24Mi}
+            limits: {cpu: 300m, memory: 128Mi}

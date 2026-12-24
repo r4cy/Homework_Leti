@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: search
+spec:
+  selector:
+    app: search
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: search
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: search}
+  template:
+    metadata:
+      labels: {app: search}
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: search
+          image: policom:hw2
+          command: ["/app/search"]
+          env:
+            - {name: SEARCH_ADDRESS, value: ":8080"}
+            - {name: WORDS_ADDRESS, value: "words:8080"}
+            - {name: BROKER_ADDRESS, value: "nats:4222"}
+            - {name: INDEX_TTL, value: "24h"}
+            - name: DB_ADDRESS
+              valueFrom:
+                secretKeyRef: {name: policom, key: DB_ADDRESS}
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            tcpSocket: {port: 8080}
+            periodSeconds: 3
+          resources:
+            requests: {cpu: 20m, memory: 24Mi}
+            limits: {cpu: 300m, memory: 128Mi}

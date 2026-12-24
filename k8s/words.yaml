@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: words
+spec:
+  selector:
+    app: words
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: words
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: words}
+  template:
+    metadata:
+      labels: {app: words}
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: words
+          image: policom:hw2
+          command: ["/app/words"]
+          env:
+            - {name: WORDS_ADDRESS, value: ":8080"}
+
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            tcpSocket: {port: 8080}
+            periodSeconds: 3
+          resources:
+            requests: {cpu: 20m, memory: 24Mi}
+            limits: {cpu: 300m, memory: 128Mi}

@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector:
+    app: api
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: api}
+  template:
+    metadata:
+      labels: {app: api}
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: api
+          image: policom:hw2
+          command: ["/app/api"]
+          env:
+            - {name: API_ADDRESS, value: ":8080"}
+            - {name: WORDS_ADDRESS, value: "words:8080"}
+            - {name: UPDATE_ADDRESS, value: "update:8080"}
+            - {name: SEARCH_ADDRESS, value: "search:8080"}
+            - name: DB_ADDRESS
+              valueFrom:
+                secretKeyRef: {name: policom, key: DB_ADDRESS}
+            - name: ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: policom, key: ADMIN_PASSWORD}
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef: {name: policom, key: JWT_SECRET}
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            tcpSocket: {port: 8080}
+            periodSeconds: 3
+          resources:
+            requests: {cpu: 20m, memory: 24Mi}
+            limits: {cpu: 300m, memory: 128Mi}

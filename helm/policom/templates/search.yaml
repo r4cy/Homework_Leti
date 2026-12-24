@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-search
+spec:
+  selector:
+    app: {{ .Release.Name }}-search
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-search
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: {{ .Release.Name }}-search}
+  template:
+    metadata:
+      labels: {app: {{ .Release.Name }}-search}
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: search
+          image: {{ .Values.images.application | quote }}
+          command: ["/app/search"]
+          env:
+            - {name: SEARCH_ADDRESS, value: ":8080"}
+            - {name: WORDS_ADDRESS, value: "{{ .Release.Name }}-words:8080"}
+            - {name: BROKER_ADDRESS, value: "{{ .Release.Name }}-nats:4222"}
+            - {name: INDEX_TTL, value: "24h"}
+            - name: DB_ADDRESS
+              valueFrom:
+                secretKeyRef: {name: {{ .Release.Name }}-credentials, key: DB_ADDRESS}
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            tcpSocket: {port: 8080}
+            periodSeconds: 3
+          resources:
+            requests: {cpu: 20m, memory: 24Mi}
+            limits: {cpu: 300m, memory: 128Mi}

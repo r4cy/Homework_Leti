@@ -1,0 +1,6 @@
+apiVersion: v2
+name: policom
+description: Сервис поиска комиксов Policom
+version: 0.1.0
+appVersion: "hw2"
+type: application

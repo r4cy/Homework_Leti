@@ -1,0 +1,7 @@
+images:
+  application: dockerhub.timeweb.cloud/r4cy/policom:hw2
+  postgres: dockerhub.timeweb.cloud/library/postgres:18-alpine
+  nats: dockerhub.timeweb.cloud/library/nats:2.11-alpine
+storage:
+  class: local-path
+  size: 1Gi

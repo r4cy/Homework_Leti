@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: update
+spec:
+  selector:
+    app: update
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: update
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: update}
+  template:
+    metadata:
+      labels: {app: update}
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: update
+          image: policom:hw2
+          command: ["/app/update"]
+          env:
+            - {name: UPDATE_ADDRESS, value: ":8080"}
+            - {name: WORDS_ADDRESS, value: "words:8080"}
+            - {name: BROKER_ADDRESS, value: "nats:4222"}
+            - {name: XKCD_URL, value: "https://xkcd.com"}
+            - {name: XKCD_CONCURRENCY, value: "2"}
+            - name: DB_ADDRESS
+              valueFrom:
+                secretKeyRef: {name: policom, key: DB_ADDRESS}
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            tcpSocket: {port: 8080}
+            periodSeconds: 3
+          resources:
+            requests: {cpu: 20m, memory: 24Mi}
+            limits: {cpu: 300m, memory: 128Mi}
